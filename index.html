@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>最上清貴との通信｜調査端末</title>
+<style>
+:root{--bg:#0d0f12;--panel:#171b22;--panel2:#202630;--ink:#eee7d9;--muted:#9f9688;--line:#343b46;--gold:#c49a5a;--red:#a6423a;--green:#7fa27d;--blue:#7f9fb7;--shadow:rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 45% 42%,rgba(196,154,90,.10),transparent 24%),radial-gradient(circle at 55% 55%,rgba(127,159,183,.08),transparent 26%),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.7;overflow:hidden}
+button,input,textarea{font:inherit}
+a{color:var(--gold);text-decoration:none}
+.visualizer-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:.5}
+.orb{position:absolute;border-radius:50%;filter:blur(50px);opacity:.28;left:50%;top:50%;transform:translate(-50%,-50%);animation:orbDrift 5s ease-in-out infinite alternate,orbPulse 2s ease-in-out infinite}
+.orb.one{width:min(90vw,620px);height:min(90vw,620px);background:radial-gradient(circle,rgba(196,154,90,.55),rgba(196,154,90,.17) 46%,transparent 72%)}
+.orb.two{width:min(78vw,520px);height:min(78vw,520px);background:radial-gradient(circle,rgba(127,159,183,.50),rgba(127,159,183,.15) 44%,transparent 72%);animation-delay:-1.4s}
+.orb.three{width:min(62vw,420px);height:min(62vw,420px);background:radial-gradient(circle,rgba(166,66,58,.40),rgba(166,66,58,.13) 44%,transparent 72%);animation-delay:-.7s}
+@keyframes orbDrift{0%{margin-left:-5vw;margin-top:4vh}50%{margin-left:4vw;margin-top:-3vh}100%{margin-left:7vw;margin-top:3vh}}
+@keyframes orbPulse{0%{scale:.9;opacity:.24}55%{scale:1.16;opacity:.42}100%{scale:1.02;opacity:.30}}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.018) 0,rgba(255,255,255,.018) 1px,transparent 1px,transparent 4px);opacity:.3;z-index:0}
+.boot{position:fixed;inset:0;background:#070809;z-index:999;display:grid;place-items:center;padding:24px;transition:opacity .55s ease,visibility .55s ease}
+.boot.hidden{opacity:0;visibility:hidden}
+.boot-box{width:min(430px,100%);background:#0f1318;border:1px solid #2b3440;border-radius:20px;padding:26px;box-shadow:0 22px 70px rgba(0,0,0,.55)}
+.boot-title{color:var(--gold);letter-spacing:.12em;font-weight:700;margin-bottom:16px}
+.boot-lines{font-family:"Courier New",monospace;font-size:13px;color:#c8bfaa;min-height:112px;white-space:pre-wrap}
+.bar{height:7px;border:1px solid #39414a;border-radius:99px;overflow:hidden;background:#08090b;margin-top:18px}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fa27d,#c49a5a);animation:load 2.4s ease forwards}
+@keyframes load{to{width:100%}}
+@keyframes pulseMark{0%,100%{box-shadow:0 0 0 rgba(196,154,90,0)}50%{box-shadow:0 0 18px rgba(196,154,90,.34)}}
+.start-wrap{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:22px;background:rgba(7,8,9,.55)}
+.start-card{width:min(430px,100%);background:rgba(23,27,34,.96);border:1px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:0 18px 50px var(--shadow);text-align:center}
+.mark-big{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;font-size:30px;animation:pulseMark 2.8s ease-in-out infinite}
+.start-card h1{font-size:22px;margin:0 0 4px;letter-spacing:.06em}
+.start-card .sub{color:var(--muted);font-size:11px;letter-spacing:.3em;margin:0 0 18px}
+.start-card .desc{color:#ccc1b0;font-size:13px;text-align:left;margin:0 0 18px;line-height:1.8}
+.actions{display:grid;gap:10px}
+.btn{border:1px solid var(--line);background:linear-gradient(#2a313c,#171b22);color:var(--ink);border-radius:14px;padding:12px 13px;cursor:pointer;text-align:center;width:100%}
+.btn.primary{background:linear-gradient(#9a7242,#6f4c2b);border-color:#b9884d;color:#fff}
+.btn.danger{background:linear-gradient(#74352f,#421f1d);border-color:#8d4a43;margin-top:14px}
+.btn:hover{filter:brightness(1.08)}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;background:rgba(13,15,18,.55);position:relative;z-index:1}
+@media(min-width:560px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line);box-shadow:0 0 60px rgba(0,0,0,.5)}}
+.statusbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:rgba(13,15,18,.92);backdrop-filter:blur(10px)}
+.mark{width:34px;height:34px;flex:0 0 auto;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;animation:pulseMark 2.8s ease-in-out infinite}
+.brand-t{font-weight:700;font-size:13px;letter-spacing:.05em;line-height:1.25;white-space:nowrap}
+.brand-t small{display:block;font-size:9px;color:var(--muted);letter-spacing:.18em;font-weight:400}
+.memwrap{flex:1;min-width:0;padding:0 2px}
+.memtop{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.memtop b{color:#eadbb8}
+.membar{height:6px;border:1px solid #39414a;border-radius:99px;background:#08090b;overflow:hidden;margin-top:3px}
+.membar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fa27d,#c49a5a);transition:width .8s ease}
+.membar.flash{animation:memflash 1.4s ease}
+@keyframes memflash{0%,100%{box-shadow:0 0 0 rgba(196,154,90,0)}40%{box-shadow:0 0 16px rgba(196,154,90,.85)}}
+.iconbtn{border:1px solid var(--line);background:linear-gradient(#2a313c,#171b22);color:var(--muted);border-radius:10px;padding:6px 10px;cursor:pointer;flex:0 0 auto}
+.iconbtn.on{color:var(--gold);border-color:var(--gold)}
+.objective{display:flex;gap:8px;align-items:flex-start;padding:7px 12px;background:rgba(196,154,90,.10);border-bottom:1px solid rgba(196,154,90,.30)}
+.objective .label{font-size:9px;color:var(--gold);font-weight:700;letter-spacing:.14em;white-space:nowrap;border:1px solid rgba(196,154,90,.5);border-radius:99px;padding:1px 7px;margin-top:3px}
+.objective p{margin:0;font-size:11px;line-height:1.55;color:#ddceb6}
+main#tabs{flex:1;min-height:0;position:relative}
+.tab{display:none;height:100%;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.tab.active{display:block}
+#tab-comm{padding:0}
+#tab-comm.active{display:flex;flex-direction:column}
+.messages{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.msg{max-width:88%;border:1px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--panel2);animation:msgIn .25s ease both}
+@keyframes msgIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.msg.mogami{align-self:flex-start;border-color:rgba(196,154,90,.48);border-left:3px solid var(--gold);background:rgba(196,154,90,.10);border-bottom-left-radius:6px}
+.msg.player{align-self:flex-end;border-color:rgba(127,159,183,.4);background:rgba(127,159,183,.10);border-bottom-right-radius:6px}
+.msg .from{font-size:10px;color:var(--muted);margin-bottom:3px;display:flex;align-items:center;gap:5px}
+.msg.mogami .from{color:#f0d39a;font-weight:700}
+.avatar{width:16px;height:16px;border-radius:50%;border:1px solid var(--gold);display:inline-grid;place-items:center;font-size:9px;color:var(--gold);font-family:Georgia,serif}
+.msg .text{white-space:pre-wrap;font-size:13.5px;line-height:1.72}
+.dots::after{content:"";animation:dots 1.2s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.choice-wrap{padding:10px 12px;border-top:1px solid var(--line);background:rgba(13,15,18,.9)}
+.choice-grid{display:grid;gap:8px}
+.choice-btn{width:100%;text-align:left;border:1px solid var(--line);background:linear-gradient(#202630,#12161d);color:var(--ink);border-radius:14px;padding:12px;cursor:pointer}
+.choice-btn:hover{border-color:var(--gold)}
+.choice-btn small{display:block;color:var(--muted);font-size:11px}
+.composer{border-top:1px solid var(--line);background:rgba(16,19,24,.96);padding:8px 10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#eadbb8;background:rgba(196,154,90,.14);border:1px solid rgba(196,154,90,.45);border-radius:99px;padding:3px 8px;white-space:nowrap}
+.chip button{border:none;background:none;color:var(--muted);cursor:pointer;padding:0 2px;font-size:11px}
+.composer-row{display:flex;gap:8px;align-items:flex-end}
+.attach-btn{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--gold);background:linear-gradient(#2a313c,#171b22);color:var(--gold);font-size:20px;cursor:pointer;flex:0 0 auto;line-height:1}
+.acount{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10px;border-radius:99px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 3px}
+.composer textarea{flex:1;min-height:42px;max-height:110px;resize:none;border:1px solid var(--line);border-radius:14px;background:#0e1116;color:var(--ink);padding:10px 12px;outline:none;font-size:13px}
+.composer textarea:focus{border-color:var(--gold)}
+.send-btn{height:42px;padding:0 16px;border-radius:14px;border:1px solid #b9884d;background:linear-gradient(#9a7242,#6f4c2b);color:#fff;cursor:pointer;flex:0 0 auto}
+.send-btn:active{filter:brightness(1.12)}
+.tabbar{display:flex;border-top:1px solid var(--line);background:rgba(10,12,15,.97);padding-bottom:env(safe-area-inset-bottom)}
+.tb{position:relative;flex:1;background:none;border:none;color:var(--muted);padding:8px 0 7px;cursor:pointer;font-size:17px;line-height:1}
+.tb span{display:block;font-size:9px;margin-top:3px;letter-spacing:.08em}
+.tb.active{color:var(--gold)}
+.tb .dot{position:absolute;top:6px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--red)}
+.tb .cnt{position:absolute;top:3px;right:calc(50% - 24px);font-style:normal;background:#3a4453;color:#dfe6ef;font-size:9px;border-radius:99px;padding:1px 5px}
+.tab h2{font-size:15px;color:#f0d39a;margin:2px 0 4px}
+.tab h3{font-size:13px;color:#f0d39a;margin:16px 0 4px}
+.mini{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 10px}
+.memo-src{font-size:11px;color:var(--gold);letter-spacing:.1em;margin:14px 0 6px;border-bottom:1px dashed rgba(196,154,90,.35);padding-bottom:3px}
+.memo-card{background:#0e1116;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.memo-card strong{display:block;font-size:13px;color:#eee1c8}
+.memo-card span{display:block;font-size:11px;color:#bfb5a6;margin-top:2px}
+.links{display:grid;gap:10px}
+.link-card{display:block;background:#0e1116;border:1px solid var(--line);border-radius:14px;padding:12px}
+.link-card::after{content:"↗";float:right;color:var(--gold)}
+.link-card strong{display:block;color:var(--ink);font-size:13px}
+.link-card span{font-size:11px;color:var(--muted)}
+.coocle-panel{background:#fff;color:#202124;border:1px solid #dadce0;border-radius:14px;padding:14px;margin:10px 0 14px;font-family:Arial,Helvetica,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+.coocle-brand{display:flex;justify-content:center;align-items:baseline;gap:.075em;font-size:clamp(42px,14vw,64px);line-height:1;font-weight:500;letter-spacing:.02em;margin:6px 0 4px}
+.coocle-brand span:nth-child(1),.coocle-brand span:nth-child(4){color:#4285f4}.coocle-brand span:nth-child(2),.coocle-brand span:nth-child(6){color:#ea4335}.coocle-brand span:nth-child(3){color:#fbbc05}.coocle-brand span:nth-child(5){color:#34a853}
+.coocle-eyebrow{text-align:center;color:#80868b;font-size:10px;letter-spacing:.16em;margin-bottom:12px}
+.coocle-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.coocle-input{min-width:0;height:42px;border:1px solid #dfe1e5;border-radius:999px;background:#fff;color:#202124;padding:0 15px;font-size:16px;outline:none}
+.coocle-input:focus{box-shadow:0 1px 6px rgba(32,33,36,.15);border-color:rgba(223,225,229,0)}
+.coocle-button{height:38px;border:1px solid #f8f9fa;border-radius:6px;background:#f8f9fa;color:#3c4043;padding:0 12px;font-size:13px;cursor:pointer}
+.coocle-results{display:none;margin-top:14px}
+.coocle-results.active{display:block}
+.coocle-count{color:#5f6368;font-size:12px;margin:0 0 10px}
+.coocle-list{display:grid;gap:8px}
+.coocle-result{border:1px solid transparent;border-radius:10px;background:#fff;padding:12px;cursor:pointer}
+.coocle-result:hover{border-color:#d2d6dc;box-shadow:0 1px 3px rgba(60,64,67,.18)}
+.coocle-type{color:#5f6368;font-size:11px;margin-bottom:3px}
+.coocle-url{color:#188038;font-size:12px;line-height:1.4;word-break:break-all;margin-bottom:3px}
+.coocle-title{color:#1a0dab;font-size:17px;line-height:1.35;margin-bottom:4px}
+.coocle-body{color:#4d5156;font-size:12.5px;line-height:1.65}
+.coocle-empty{padding:16px;text-align:center;color:#5f6368;background:#f8f9fa;border:1px solid #dadce0;border-radius:10px;font-size:12.5px;line-height:1.7}
+.embedded-site{display:none;background:#fff;color:#1c1c1e;border:1px solid #c8d4de;border-radius:14px;overflow:hidden;margin:10px 0 14px;font-family:'Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif}
+.embedded-site.active{display:block}
+.oba-topbar{background:#1a2e4a;color:#fff;font-size:10px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px}
+.oba-header{background:#fff;border-bottom:3px solid #1a2e4a;padding:12px;display:flex;align-items:center;gap:10px}
+.oba-logo{width:44px;height:44px;object-fit:contain;background:#1a2e4a;border-radius:4px;flex:0 0 auto}
+.oba-title{font-family:Georgia,'Hiragino Mincho ProN',serif;color:#1a2e4a;font-weight:700;font-size:20px;letter-spacing:.06em;line-height:1.1}
+.oba-sub{color:#777;font-size:10px;letter-spacing:.12em}
+.oba-browser{background:#eef2f6;border-bottom:1px solid #c8d4de;padding:8px;display:flex;gap:6px;align-items:center}
+.oba-back{border:1px solid #b9c7d2;background:#fff;color:#1a2e4a;border-radius:6px;padding:5px 8px;font-size:12px;cursor:pointer}
+.oba-url{flex:1;min-width:0;background:#fff;border:1px solid #c8d4de;border-radius:999px;color:#53606b;font-size:11px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oba-nav{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #c8d4de;background:#f7f8fa}
+.oba-nav button{border:none;border-right:1px solid #c8d4de;background:transparent;color:#1a2e4a;padding:9px 4px;font-size:11px;cursor:pointer}.oba-nav button:last-child{border-right:none}.oba-nav button.active{background:#1a2e4a;color:#fff}
+.oba-body{max-height:62dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff}
+.oba-hero{position:relative;min-height:230px;display:flex;align-items:flex-end;overflow:hidden;background:#1a2e4a}.oba-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}.oba-hero:after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(10,20,40,.82),rgba(10,20,40,.1))}.oba-hero-text{position:relative;z-index:1;color:#fff;padding:22px}.oba-kicker{color:#d5bd72;font-size:10px;letter-spacing:.18em;margin-bottom:7px}.oba-hero-title{font-family:Georgia,'Hiragino Mincho ProN',serif;font-size:24px;font-weight:700;line-height:1.35}.oba-hero-desc{font-size:12px;line-height:1.7;color:rgba(255,255,255,.86);margin-top:8px}
+.oba-section{padding:18px 16px;border-bottom:1px solid #c8d4de}.oba-section h3{font-size:17px;color:#1a2e4a;font-family:Georgia,'Hiragino Mincho ProN',serif;border-bottom:2px solid #1a2e4a;padding-bottom:6px;margin:0 0 12px}.oba-section p{font-size:12.5px;line-height:1.85;color:#333;margin:0 0 10px}.oba-cards{display:grid;gap:10px}.oba-card{border:1px solid #c8d4de;background:#fff;padding:12px;border-left:3px solid #1a2e4a}.oba-card b{display:block;color:#1a2e4a;font-size:13px;margin-bottom:4px}.oba-card span{display:block;color:#555;font-size:11.5px;line-height:1.6}
+.oba-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 12px}.oba-table th{background:#1a2e4a;color:#fff;text-align:left;padding:8px;width:38%;font-weight:400}.oba-table td{border-bottom:1px solid #c8d4de;padding:8px;vertical-align:top}.oba-note{background:#fff8e5;border:1px solid #e2c66d;color:#5c4a17;border-radius:8px;padding:10px;font-size:12px;line-height:1.7;margin-bottom:12px}.oba-login{display:grid;gap:9px}.oba-login label{font-size:11px;color:#555}.oba-login input{width:100%;height:38px;border:1px solid #c8d4de;border-radius:6px;padding:0 10px;color:#1c1c1e;background:#fff}.oba-login button,.oba-save{border:1px solid #1a2e4a;background:#1a2e4a;color:#fff;border-radius:6px;padding:9px 10px;font-size:12px;cursor:pointer}.oba-save{width:100%;margin-top:8px;background:#b8963e;border-color:#b8963e}.oba-error{display:none;background:#fdeaea;border:1px solid #e0a2a2;color:#8a1515;border-radius:8px;padding:8px;font-size:12px}.oba-error.active{display:block}
+@media(max-width:380px){.coocle-form{grid-template-columns:1fr}.coocle-button{width:100%}.oba-nav{grid-template-columns:1fr}.oba-topbar{display:block}.oba-body{max-height:58dvh}}
+.empty{color:var(--muted);font-size:12.5px;background:#0e1116;border:1px dashed var(--line);border-radius:14px;padding:14px}
+.sys-box{display:flex;justify-content:space-between;align-items:center;background:#0e1116;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.sys-box small{color:var(--muted);font-size:11px}
+.sys-box strong{color:#eadbb8;font-size:13px}
+.spell{width:100%;min-height:80px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:#0e1116;color:#d8c19a;padding:12px;font-family:"Courier New",monospace;font-size:12px;margin:8px 0}
+.hidden{display:none!important}
+.sheet-mask{position:fixed;inset:0;background:rgba(5,6,8,.55);z-index:80}
+.sheet{position:fixed;left:50%;transform:translate(-50%,102%);bottom:0;width:min(480px,100%);max-height:72dvh;background:#12161c;border:1px solid rgba(196,154,90,.4);border-bottom:none;border-radius:20px 20px 0 0;z-index:90;transition:transform .28s ease;display:flex;flex-direction:column;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.sheet.show{transform:translate(-50%,0)}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sheet-head strong{color:#f0d39a}
+.evidence-area{flex:1;min-height:0;overflow-y:auto;display:grid;gap:8px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.ev{display:flex;gap:10px;align-items:flex-start;background:#0e1116;border:1px solid var(--line);border-radius:14px;padding:10px}
+.ev input{margin-top:5px;transform:scale(1.15);accent-color:var(--gold)}
+.ev-title{display:block;color:#eee1c8;font-weight:700;font-size:12.5px}
+.ev-meta{display:block;color:var(--muted);font-size:10px}
+.ev-desc{display:block;color:#bfb5a6;font-size:11px;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#211a13;border:1px solid rgba(196,154,90,.5);color:#f0d39a;border-radius:14px;padding:10px 14px;z-index:1000;transition:.25s;max-width:88vw;font-size:13px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sending{position:fixed;inset:0;background:rgba(5,6,8,.54);z-index:900;display:grid;place-items:center;opacity:0;visibility:hidden;transition:.22s}
+.sending.show{opacity:1;visibility:visible}
+.sending-box{background:#11161d;border:1px solid rgba(196,154,90,.48);border-radius:18px;padding:18px 22px;color:#f0d39a;min-width:230px;text-align:center}
+@media(prefers-reduced-motion:reduce){.orb,.mark,.mark-big{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="visualizer-bg" aria-hidden="true"><span class="orb one"></span><span class="orb two"></span><span class="orb three"></span></div>
+<div class="boot" id="boot"><div class="boot-box"><div class="boot-title">MOGAMI MAIL FORM / LOADING</div><div class="boot-lines" id="bootLines"></div><div class="bar"><span></span></div></div></div>
+<div class="start-wrap" id="startCard">
+ <div class="start-card">
+  <div class="mark-big">M</div>
+  <h1>最上清貴との通信</h1>
+  <p class="sub">─ 調査端末 ─</p>
+  <p class="desc">この端末では、各サイトを調査して見つけた記録を保存し、最上清貴に提示できます。正しい記録を提示すると、最上の記憶が少しずつ戻ります。気になることを質問するのも自由です。</p>
+  <div class="actions">
+   <button class="btn primary" id="continueBtn">前回の続きから再開</button>
+   <button class="btn" id="newBtn">はじめから</button>
+   <button class="btn" id="showLoadBtn">復活の記録を入力</button>
+  </div>
+  <div id="loadBox" class="hidden" style="margin-top:12px"><textarea class="spell" id="loadSpell" placeholder="復活の記録をここに貼り付けてください"></textarea><button class="btn primary" id="loadBtn" style="margin-top:8px">この記録から再開</button></div>
+ </div>
+</div>
+<div id="app" class="hidden">
+ <header class="statusbar">
+  <span class="mark">M</span>
+  <div class="brand-t">最上清貴との通信<small id="chapterTextTop">STANDBY</small></div>
+  <div class="memwrap"><div class="memtop"><span>記憶復元率</span><b id="memoryText">0%</b></div><div class="membar" id="memBar"><span id="memFill"></span></div></div>
+  <button class="iconbtn" id="bgmBtn" type="button">♪</button>
+ </header>
+ <div class="objective"><span class="label">目的</span><p id="objectiveText"></p></div>
+ <main id="tabs">
+  <section class="tab active" id="tab-comm">
+   <div class="messages" id="messages"></div>
+   <div id="choicePanel" class="choice-wrap hidden"><div class="choice-grid" id="choiceGrid"></div></div>
+   <div class="composer" id="composer">
+    <div class="chips hidden" id="attachChips"></div>
+    <div class="composer-row">
+     <button class="attach-btn" id="attachBtn" type="button" title="調査メモを添付">＋<span class="acount hidden" id="attachCount"></span></button>
+     <textarea id="question" rows="1" placeholder="質問（空でも送れます）"></textarea>
+     <button class="send-btn" id="sendBtn" type="button">送信</button>
+    </div>
+   </div>
+  </section>
+  <section class="tab" id="tab-memo">
+   <h2>調査メモ</h2>
+   <p class="mini">各調査先で「調査メモに保存」した記録がここに集まります。最上への添付は、通信画面の「＋」から行えます。</p>
+   <div id="memoList"></div>
+  </section>
+  <section class="tab" id="tab-links">
+   <h2>調査先</h2>
+   <p class="mini">調査を進めると、行ける場所が増えていきます。</p>
+   <div class="coocle-panel" id="cooclePanel">
+    <div class="coocle-brand" aria-label="Coocle"><span>C</span><span>o</span><span>o</span><span>c</span><span>l</span><span>e</span></div>
+    <div class="coocle-eyebrow">COOCLE SEARCH</div>
+    <form class="coocle-form" id="coocleForm">
+     <input class="coocle-input" id="coocleInput" type="text" autocomplete="off" placeholder="キーワードを入力" />
+     <button class="coocle-button" type="submit">検索</button>
+    </form>
+    <div class="coocle-results" id="coocleResults">
+     <div class="coocle-count" id="coocleCount"></div>
+     <div class="coocle-list" id="coocleList"></div>
+    </div>
+   </div>
+   <div class="links" id="links"></div>
+   <div class="embedded-site" id="embeddedSite"></div>
+  </section>
+  <section class="tab" id="tab-sys">
+   <h2>端末</h2>
+   <div class="sys-box"><small>調査段階</small><strong id="chapterText">第0段階</strong></div>
+   <div class="sys-box"><small>自動保存</small><strong id="autosaveLabel">待機中</strong></div>
+   <h3>復活の記録</h3>
+   <p class="mini">別の端末で調査を再開するためのコードを発行できます。コードは大切に保管してください。</p>
+   <button class="btn" id="makeSpellBtn">現在の復活の記録を発行</button>
+   <textarea class="spell" id="spellOut" readonly placeholder="ここに復活の記録が表示されます"></textarea>
+   <button class="btn danger" id="resetBtn">調査記録を削除して最初から</button>
+  </section>
+ </main>
+ <nav class="tabbar">
+  <button class="tb active" data-tab="comm" type="button">✉︎<span>通信</span><i class="dot hidden" id="commDot"></i></button>
+  <button class="tb" data-tab="memo" type="button">❏<span>メモ</span><em class="cnt hidden" id="memoCount"></em></button>
+  <button class="tb" data-tab="links" type="button">⌖<span>調査先</span></button>
+  <button class="tb" data-tab="sys" type="button">☰<span>端末</span></button>
+ </nav>
+ <div class="sheet-mask hidden" id="sheetMask"></div>
+ <div class="sheet" id="attachSheet">
+  <div class="sheet-head"><strong>調査メモを添付</strong><button class="iconbtn" id="sheetClose" type="button">✕</button></div>
+  <div class="evidence-area" id="evidenceArea"></div>
+  <button class="btn primary" id="sheetDone" type="button">添付を確定</button>
+ </div>
+</div>
+<div class="sending" id="sending"><div class="sending-box">メールを送信中<span class="dots"></span></div></div>
+<div class="toast" id="toast"></div>
+<audio id="bgm" loop preload="none"><source src="bgm.mp3" type="audio/mpeg"></audio>
+<script>
+const SAVE_KEY='mogami_arg_save_v12'; const EVIDENCE_KEY='mogami_arg_evidence'; const VISITED_KEY='mogami_arg_visited_sites';
+const MASTER_EVIDENCE={
+ coocle_site_found:{id:'coocle_site_found',title:'Coocle検索窓を確認',source:'Coocle',description:'最上から共有されたオカルト系検索サイトを確認した。'},
+ daiba_site_found:{id:'daiba_site_found',title:'大馬大学サイトを確認',source:'大馬大学',description:'大馬大学のサイトが現在も残っていることを確認した。'},
+ kamikakushi_site_found:{id:'kamikakushi_site_found',title:'神隠し専門サイトを確認',source:'神隠し専門サイト',description:'神隠しの分類や関連伝承を扱うサイトを確認した。'},
+ occult_site_found:{id:'occult_site_found',title:'オカルトポータルを確認',source:'オカルトポータル',description:'異界・都市伝説・儀式関連の情報が載るポータルを確認した。'},
+ daiba_club_rule:{id:'daiba_club_rule',title:'大馬大学：サークル設立には5名以上必要',source:'大馬大学',description:'サークル設立規約に、在学生5名以上で結成する必要があると記載されている。'},
+ daiba_occult_club:{id:'daiba_occult_club',title:'大馬大学：オカルトサークル在籍記録',source:'大馬大学',description:'最上清貴がオカルトサークルに所属していた記録。'},
+ mogami_young_photo:{id:'mogami_young_photo',title:'最上の大学時代の写真',source:'最上との通信',description:'最上が送ってきた大学時代の写真。若い頃の最上が写っている。'},
+ mogami_student_card:{id:'mogami_student_card',title:'最上の学生証画像',source:'最上との通信',description:'最上が送ってきた学生証。学籍番号・生年月日・学科・卒業年が確認できる。'},
+ mogami_solo_club:{id:'mogami_solo_club',title:'最上の発言：サークルは一人だったはず',source:'最上との通信',description:'最上はオカルトサークルを一人で作ったと思っている。'},
+ kamikakushi_types:{id:'kamikakushi_types',title:'神隠しには複数の型がある',source:'神隠し専門サイト',description:'人だけでなく、痕跡や記憶ごと消える型があるという記述。'},
+ tengu_return:{id:'tengu_return',title:'天狗に攫われる：帰還する神隠し',source:'神隠し専門サイト',description:'攫われた者が戻る神隠しの型。'},
+ trace_disappear:{id:'trace_disappear',title:'痕跡・記憶ごと消える型',source:'神隠し専門サイト',description:'そもそもそんな人はいなかったことになる型。'},
+ samuto_forum:{id:'samuto_forum',title:'掲示板考察：サムトの婆は異界入りでは？',source:'考察ログ',description:'サムトの婆を神隠し・異界入りと結びつける考察。'},
+ samuto_zori:{id:'samuto_zori',title:'サムトの婆：草履が残る',source:'伝承アーカイブ',description:'娘が消えたあと草履が置かれていたという話。'},
+ samuto_pear_tree:{id:'samuto_pear_tree',title:'サムトの婆：梨の木の前に草履',source:'伝承アーカイブ',description:'草履が梨の木の前に置かれていた。'},
+ mogami_bonsai_shoes:{id:'mogami_bonsai_shoes',title:'最上の記憶：倉庫の盆栽と靴',source:'最上との通信',description:'最上は暗い倉庫で、盆栽と靴を見た記憶がある。'},
+ ritual_document_web:{id:'ritual_document_web',title:'境界越えの儀式文献',source:'オカルトポータル',description:'東北地方で見つかった境界越えの儀式に関する文献。'},
+ ritual_pear_shoes:{id:'ritual_pear_shoes',title:'文献：梨の木と履き物',source:'オカルトポータル',description:'梨の木と、境界を越える際に履き物を脱ぐ記述。'},
+ cassette_ritual_sounds:{id:'cassette_ritual_sounds',title:'カセット音声：儀式音',source:'カセット音声',description:'冒頭に水、足音、縄、鈴、太鼓のような音が記録されている。'},
+ mogami_400k:{id:'mogami_400k',title:'最上の記憶：40万円の使い道が不明',source:'最上との通信',description:'大学時代に約40万円を稼いだが、何に使ったか思い出せない。'},
+ tsukishima_rumor:{id:'tsukishima_rumor',title:'ツキシマの噂',source:'オカルトポータル',description:'都内のオカルト好きの間で語られた、怪しい情報に詳しい人物。'},
+ tsukishima_bars:{id:'tsukishima_bars',title:'ツキシマ：新宿近辺のバー',source:'ツキシマ記事',description:'ツキシマは新宿近辺のバーに出没したという噂。'},
+ tsukishima_ikai:{id:'tsukishima_ikai',title:'ツキシマ：神隠しと別世界の知識',source:'ツキシマ記事',description:'神隠しは別世界に行くことだと語っていたという証言。'},
+ kaii_warehouse:{id:'kaii_warehouse',title:'東京怪異地図：方南町の呪物倉庫',source:'東京怪異地図',description:'方南町周辺に二階の呪物倉庫があったという記録。'},
+ warehouse_2f:{id:'warehouse_2f',title:'呪物倉庫：建物の2階',source:'東京怪異地図',description:'呪物倉庫は二階にあったという証言。'},
+ warehouse_objects:{id:'warehouse_objects',title:'呪物倉庫：人形・仮面・鎧・カセット',source:'東京怪異地図',description:'雑多な呪物や録音機材が置かれていた。'},
+ ritual_document_mogami:{id:'ritual_document_mogami',title:'最上が送った文献画像',source:'最上との通信',description:'箪笥の奥から出てきた、滲んで読みにくい文献画像。'},
+ cafe_joujou_2f:{id:'cafe_joujou_2f',title:'呪物Café：2階呪物フロア',source:'呪物Caféミラー',description:'方南町にあるカフェの2階に呪物フロアがある。'},
+ cafe_pear_bonsai:{id:'cafe_pear_bonsai',title:'呪物Café：梨の盆栽',source:'呪物Caféミラー',description:'2階フロアに梨の盆栽が追加された記録。'},
+ cafe_owner_tsukishima:{id:'cafe_owner_tsukishima',title:'呪物Café：オーナー月島',source:'呪物Caféミラー',description:'カフェのオーナーが月島であること。'},
+ warehouse_cafe_match:{id:'warehouse_cafe_match',title:'倉庫写真とカフェ内装の一致',source:'写真比較',description:'呪物倉庫写真に写っているものが、カフェ内装と一致する。'},
+ cafe_poltergeist_video:{id:'cafe_poltergeist_video',title:'呪物Café：ポルターガイスト動画',source:'呪物Caféミラー',description:'2階で発生した不可解な音や動きを記録したショート動画。'},
+ onsite_confirmation:{id:'onsite_confirmation',title:'現地確認：2階フロアの展示',source:'現地確認',description:'現地で梨の盆栽、鈴、水音、縄、履き物に関係する展示を確認した。'}
+};
+const INVESTIGATION_LINKS=[
+{id:'coocle',title:'Coocle検索窓',desc:'最上から共有された検索サイト',url:'https://kasugaobaken-rgb.github.io/improved-waddle/'},
+{id:'daiba',title:'大馬大学',desc:'最上清貴の大学時代を調べる',url:'https://kasugaobaken-rgb.github.io/Oba-University/'},
+{id:'kamikakushi',title:'神隠し専門サイト',desc:'神隠しの型や伝承を調べる',url:'https://kasugaobaken-rgb.github.io/laughing-palm-tree/'},
+{id:'occult',title:'オカルトポータル',desc:'異界・ツキシマ・儀式関連',url:'https://kasugaobaken-rgb.github.io/occult-portal/'},
+{id:'kaiimap',title:'東京怪異地図',desc:'方南町の呪物倉庫',url:'#'},
+{id:'joujou',title:'呪物Café記録ページ',desc:'2階フロアと梨の盆栽',url:'#'}
+];
+function initialState(){return{chapter:0,memory:0,objective:'まずは最上からの確認に返答してください。',unlockedLinks:[],flags:{accepted:false,closed:false,student:false,club:false,kamikakushiType:false,samuto:false,pear:false,boundary:false,tsukishima:false,code2:false,warehouse:false,doc:false,cafe:false,onsite:false,final:false},messages:[{from:'mogami',text:'ご連絡ありがとうございます。\nこちらのメールにご連絡いただけたということは、このカセットテープの声の方を探すことに、ご協力いただけるということでよろしいでしょうか。\n\n答えられることには答えます。ですが、私の記憶には抜け落ちている部分が多くあります。あなたが見つけた記録を添えて質問していただければ、何か思い出せるかもしれません。'}]}}
+let state=initialState(); const $=id=>document.getElementById(id);
+function boot(){const lines=['接続先：最上清貴メールフォーム','過去通信ログを確認中...','調査メモ領域を確認中...','復活の記録モジュールを読み込み中...','通信準備が完了しました。'];let i=0,out=$('bootLines');let t=setInterval(()=>{out.textContent+=lines[i]+'\n';i++;if(i>=lines.length){clearInterval(t);setTimeout(()=>$('boot').classList.add('hidden'),650)}},320)}
+let toastQ=[],toastBusy=false;
+function toast(t){toastQ.push(t);if(!toastBusy)nextToast()}
+function nextToast(){if(!toastQ.length){toastBusy=false;return}toastBusy=true;const el=$('toast');el.textContent=toastQ.shift();el.classList.add('show');setTimeout(()=>{el.classList.remove('show');setTimeout(nextToast,250)},1800)}
+function autosave(){localStorage.setItem(SAVE_KEY,JSON.stringify(state));const el=$('autosaveLabel');if(el){el.textContent='完了';setTimeout(()=>el.textContent='有効',900)}}
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null')}catch(e){return null}}
+function getVisitedSites(){try{return JSON.parse(localStorage.getItem(VISITED_KEY)||'[]')}catch(e){return[]}}
+function getExternalEvidence(){try{return JSON.parse(localStorage.getItem(EVIDENCE_KEY)||'[]')}catch(e){return[]}}
+const VISITED_EVIDENCE_MAP={
+ coocle:'coocle_site_found',
+ daiba:'daiba_site_found',
+ kamikakushi:'kamikakushi_site_found',
+ occult:'occult_site_found',
+ kaiimap:'kaii_warehouse',
+ joujou:'cafe_joujou_2f'
+};
+const COOCLE_SITES=[
+ {id:'daiba',title:'大馬大学',url:'https://kasugaobaken-rgb.github.io/Oba-University/',type:'大学公式サイト',description:'大馬大学の公式サイト。大学情報、卒業生向けページ、サークル関連情報などを確認できる。',terms:['大馬大学','大学','学校','母校','最上','最上清貴','学籍番号','学生証','卒業','文学部','オカルトサークル','サークル','大学時代']},
+ {id:'kamikakushi',title:'神隠し専門サイト',url:'https://kasugaobaken-rgb.github.io/laughing-palm-tree/',type:'伝承資料サイト',description:'神隠しに関する伝承や事例をまとめたサイト。サムトの婆、天狗に攫われる話、黄昏時の伝承などを扱う。',terms:['神隠し','サムト','サムトの婆','天狗','黄昏','黄昏時','行方不明','失踪','消える','梨の木','草履','遠野物語']},
+ {id:'occult',title:'オカルトポータルサイト',url:'https://kasugaobaken-rgb.github.io/occult-portal/',type:'オカルト総合サイト',description:'都市伝説、異界、別世界、ツキシマなどのオカルト情報を横断的に扱うポータルサイト。',terms:['オカルト','異界','別世界','異世界','都市伝説','きさらぎ駅','ツキシマ','月島','境界越え','儀式','UFO','呪物','怪異']},
+ {id:'kaiimap',title:'東京怪異地図',url:'#',type:'怪異記録アーカイブ',description:'方南町周辺の怪しい倉庫、呪物、録音機材に関する記録。',terms:['怪しい倉庫','呪物倉庫','方南町','東京怪異地図','倉庫','人形','仮面','鎧','カセット','0389379302']},
+ {id:'joujou',title:'呪物Café記録ページ',url:'#',type:'ミラーサイト',description:'方南町の呪物Café、2階フロア、梨の盆栽に関する記録。',terms:['呪物カフェ','呪物Café','ジュジュ','カフェ','方南町','2階','梨の盆栽','盆栽','ポルターガイスト']}
+];
+function coocleNormalize(text){return String(text||'').toLowerCase().replace(/[\s　]+/g,'').replace(/[？?！!、。・,.]/g,'').trim()}
+function coocleScore(query,site){const q=coocleNormalize(query);if(!q)return 0;let score=0;site.terms.forEach(term=>{const t=coocleNormalize(term);if(!t)return;if(q===t)score+=8;else if(q.includes(t))score+=5;else if(t.includes(q))score+=3});const title=coocleNormalize(site.title);const desc=coocleNormalize(site.description);if(title.includes(q))score+=4;if(desc.includes(q))score+=2;return score}
+function coocleFind(query){return COOCLE_SITES.map(site=>({site,score:coocleScore(query,site)})).filter(item=>item.score>0).sort((a,b)=>b.score-a.score).map(item=>item.site)}
+function recordVisitedSite(siteId){const list=getVisitedSites();if(!list.includes(siteId)){list.push(siteId);localStorage.setItem(VISITED_KEY,JSON.stringify(list))}}
+function openCoocleSite(site){recordVisitedSite(site.id);const evId=VISITED_EVIDENCE_MAP[site.id];if(evId)addEvidence(evId);if(site.id==='daiba')openObaPage('home');render();toast('通過したURLを記録しました：'+site.title)}
+function renderCoocleResults(query){const results=coocleFind(query);const box=$('coocleResults'),count=$('coocleCount'),list=$('coocleList');if(!box||!count||!list)return;box.classList.add('active');count.textContent='検索語：'+query+' / '+results.length+'件';if(!results.length){list.innerHTML='<div class="coocle-empty">該当するページは見つかりませんでした。別の語句で検索してください。</div>';return}list.innerHTML='';results.forEach(site=>{const el=document.createElement('div');el.className='coocle-result';el.setAttribute('role','button');el.setAttribute('tabindex','0');el.innerHTML='<div class="coocle-type">'+site.type+'</div><div class="coocle-url">'+site.url+'</div><div class="coocle-title">'+site.title+'</div><div class="coocle-body">'+site.description+'</div>';el.onclick=()=>openCoocleSite(site);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCoocleSite(site)}};list.appendChild(el)})}
+function setupCoocle(){const form=$('coocleForm'),input=$('coocleInput');if(!form||!input)return;form.onsubmit=e=>{e.preventDefault();const q=input.value.trim();if(!q){toast('検索語を入力してください');return}renderCoocleResults(q)}}
+function obaShell(pageKey, body){const titles={home:'ホーム',clubs:'サークル・課外活動',alumni:'卒業生ポータル'};return `<div class="oba-browser"><button class="oba-back" type="button" data-oba-close>Coocleへ</button><div class="oba-url">https://www.oba-university.ac.jp/${pageKey==='home'?'':pageKey+'.html'}</div></div><div class="oba-topbar"><span>大馬大学（おおばだいがく） / 東京都板橋区大馬3-1-1</span><span>OBA UNIVERSITY</span></div><div class="oba-header"><img class="oba-logo" src="大馬大学サイト/oba_emblem.png" alt="大馬大学エンブレム"><div><div class="oba-title">大馬大学</div><div class="oba-sub">Oba University — est. 1972</div></div></div><div class="oba-nav"><button type="button" data-oba-page="home" class="${pageKey==='home'?'active':''}">ホーム</button><button type="button" data-oba-page="clubs" class="${pageKey==='clubs'?'active':''}">サークル</button><button type="button" data-oba-page="alumni" class="${pageKey==='alumni'?'active':''}">卒業生ポータル</button></div><div class="oba-body">${body}</div>`}
+function obaHomeBody(){return `<div class="oba-hero"><img src="大馬大学サイト/oba_university.png" alt="大馬大学キャンパス"><div class="oba-hero-text"><div class="oba-kicker">OBA UNIVERSITY, TOKYO — est. 1972</div><div class="oba-hero-title">問いつづける力が、<br>未来を切り拓く。</div><div class="oba-hero-desc">1972年の創立以来、東京の地で学問の自由と多様な知の探求を重んじてきた大馬大学。社会の変化に向き合う、しなやかな人材を育てます。</div></div></div><div class="oba-section"><h3>お知らせ・新着情報</h3><div class="oba-cards"><div class="oba-card"><b>2025年度 前期授業開始日について</b><span>在学生向けの履修登録期間とオリエンテーション日程を公開しました。</span></div><div class="oba-card"><b>令和6年度 卒業証書・学位記授与式 実施報告</b><span>卒業生・修了生向け情報は卒業生ポータルから確認できます。</span></div></div><button class="oba-save" type="button" data-save-ev="daiba_site_found">このサイトを調査メモに保存</button></div><div class="oba-section"><h3>学部・大学院</h3><div class="oba-cards"><div class="oba-card"><b>文学部</b><span>日本文学科 / 英米文学科 / 史学科 / 哲学科</span></div><div class="oba-card"><b>芸術学部</b><span>美術学科 / デザイン学科 / 映像表現学科</span></div></div></div>`}
+function obaClubsBody(){return `<div class="oba-section"><h3>サークル・課外活動</h3><p>大馬大学には現在、公認サークル・部活動が78団体あります。新入生は4月の新歓期間中に各団体の勧誘活動・見学が可能です。</p><div class="oba-cards"><div class="oba-card"><b>大馬デッサンサークル</b><span>学科・学年・学部を問わず参加できる素描サークルです。</span></div><div class="oba-card"><b>放送メディア研究会</b><span>学内放送・ポッドキャスト制作・取材報道を行うメディア系サークル。</span></div></div></div><div class="oba-section"><h3>サークル設立・活動に関する規定</h3><table class="oba-table"><tr><th>公認サークル申請</th><td>在学生5名以上で結成し、顧問教員の承認を得たうえで学生課に申請。審査期間は約1ヶ月。</td></tr><tr><th>活動場所の申請</th><td>学内施設の使用は、学内ポータルからの事前申請が必要。</td></tr><tr><th>活動費補助</th><td>公認サークルは大学から年間活動費の一部補助を受けることができます。</td></tr></table><button class="oba-save" type="button" data-save-ev="daiba_club_rule">サークル設立規定を保存</button></div>`}
+function obaAlumniBody(showDash){if(showDash)return `<div class="oba-section"><h3>OBA-Alumni / 卒業生情報</h3><div class="oba-note">ログインに成功しました。卒業生情報を表示しています。</div><table class="oba-table"><tr><th>卒業生番号</th><td>86L-0234</td></tr><tr><th>氏名</th><td>最上 清貴（モガミ キヨタカ）</td></tr><tr><th>生年月日</th><td>1963年6月12日</td></tr><tr><th>入学年月</th><td>1982年4月</td></tr><tr><th>所属学部</th><td>文学部</td></tr><tr><th>卒業年月</th><td>1986年3月</td></tr><tr><th>所属サークル</th><td>オカルト研究会</td></tr><tr><th>在籍期間</th><td>1982年4月 〜 1986年3月</td></tr></table><button class="oba-save" type="button" data-save-ev="daiba_occult_club">オカルト研究会在籍記録を保存</button><button class="oba-save" type="button" data-save-ev="mogami_student_card">最上の学籍情報を保存</button></div>`;return `<div class="oba-section"><h3>OBA-Alumni ログイン</h3><div class="oba-note">卒業生番号と初期パスワード（生年月日 yyyymmdd形式）でログインしてください。</div><div class="oba-error" id="obaLoginError">卒業生番号またはパスワードが正しくありません。</div><form class="oba-login" id="obaLoginForm"><label>卒業生番号<input id="obaLoginId" type="text" placeholder="例：86L-0234" autocomplete="off"></label><label>パスワード<input id="obaLoginPw" type="password" placeholder="初期パスワード：生年月日8桁"></label><button type="submit">ログイン</button></form></div>`}
+function openObaPage(pageKey, showDash=false){const box=$('embeddedSite');if(!box)return;const bodies={home:obaHomeBody(),clubs:obaClubsBody(),alumni:obaAlumniBody(showDash)};box.innerHTML=obaShell(pageKey,bodies[pageKey]||bodies.home);box.classList.add('active');box.scrollIntoView({block:'start'});wireObaSite()}
+function closeObaSite(){const box=$('embeddedSite');if(box){box.classList.remove('active');box.innerHTML=''}}
+function wireObaSite(){const box=$('embeddedSite');if(!box)return;box.querySelectorAll('[data-oba-page]').forEach(btn=>btn.onclick=()=>openObaPage(btn.dataset.obaPage));const close=box.querySelector('[data-oba-close]');if(close)close.onclick=closeObaSite;box.querySelectorAll('[data-save-ev]').forEach(btn=>btn.onclick=()=>{addEvidence(btn.dataset.saveEv);renderMemo();renderEvidence();updateChips()});const form=box.querySelector('#obaLoginForm');if(form)form.onsubmit=e=>{e.preventDefault();const id=box.querySelector('#obaLoginId').value.trim();const pw=box.querySelector('#obaLoginPw').value.trim();if(id==='86L-0234'&&pw==='19630612'){addEvidence('daiba_occult_club');addEvidence('mogami_student_card');renderMemo();renderEvidence();updateChips();openObaPage('alumni',true)}else{const err=box.querySelector('#obaLoginError');if(err)err.classList.add('active')}}}
+
+function allEvidence(){
+ const ext=getExternalEvidence();
+ const ids=new Set(ext.map(e=>e.id));
+ getVisitedSites().forEach(siteId=>{
+   const evId=VISITED_EVIDENCE_MAP[siteId];
+   if(evId&&MASTER_EVIDENCE[evId]&&!ids.has(evId)){ext.push(MASTER_EVIDENCE[evId]);ids.add(evId)}
+ });
+ Object.keys(MASTER_EVIDENCE).forEach(id=>{ if(state.flags[id] && !ids.has(id)){ext.push(MASTER_EVIDENCE[id]);ids.add(id)} });
+ return ext
+}
+function addEvidence(id){if(!MASTER_EVIDENCE[id])return;const list=getExternalEvidence();if(!list.some(e=>e.id===id)){list.push(MASTER_EVIDENCE[id]);localStorage.setItem(EVIDENCE_KEY,JSON.stringify(list));toast('調査メモに保存しました：'+MASTER_EVIDENCE[id].title)}}
+function hasEvidence(ids,attached){return ids.every(id=>attached.includes(id)||allEvidence().some(e=>e.id===id))}
+function syncVisitedToLinks(){const v=getVisitedSites();v.forEach(id=>{if(!state.unlockedLinks.includes(id))state.unlockedLinks.push(id)});if(state.flags.accepted&&!state.unlockedLinks.includes('coocle'))state.unlockedLinks.push('coocle')}
+let currentTab='comm',lastMemory=null;
+function addMsg(from,text){state.messages.push({from,text});if(from==='mogami'&&currentTab!=='comm')$('commDot').classList.remove('hidden');render();autosave()}
+function showSending(cb){$('sending').classList.add('show');setTimeout(()=>{$('sending').classList.remove('show');cb()},450)}
+function showTyping(){hideTyping();const d=document.createElement('div');d.className='msg mogami';d.id='typingMsg';d.innerHTML='<div class="from"><span class="avatar">M</span>最上清貴</div><div class="text dots">入力中</div>';$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight}
+function hideTyping(){const t=document.getElementById('typingMsg');if(t)t.remove()}
+function mogamiReply(text,delay){showTyping();setTimeout(()=>{hideTyping();addMsg('mogami',text)},delay||900+Math.random()*700)}
+function render(){syncVisitedToLinks();
+ $('objectiveText').textContent=state.objective;
+ $('chapterText').textContent='第'+state.chapter+'段階';
+ $('chapterTextTop').textContent=state.flags.closed?'CLOSED':(state.flags.accepted?'PHASE '+state.chapter:'STANDBY');
+ $('memoryText').textContent=state.memory+'%';
+ $('memFill').style.width=state.memory+'%';
+ if(lastMemory!==null&&state.memory>lastMemory){const bar=$('memBar');bar.classList.remove('flash');void bar.offsetWidth;bar.classList.add('flash');toast('記憶復元率が上昇しました：'+state.memory+'%')}
+ lastMemory=state.memory;
+ $('messages').innerHTML=state.messages.map(m=>`<div class="msg ${m.from==='mogami'?'mogami':'player'}"><div class="from">${m.from==='mogami'?'<span class="avatar">M</span>最上清貴':'あなた'}</div><div class="text"></div></div>`).join('');
+ [...$('messages').querySelectorAll('.text')].forEach((el,i)=>el.textContent=state.messages[i].text);
+ $('messages').scrollTop=$('messages').scrollHeight;
+ renderChoices();renderEvidence();renderMemo();renderLinks();updateChips()}
+function renderChoices(){const grid=$('choiceGrid');grid.innerHTML='';const active=!state.flags.accepted&&!state.flags.closed;
+ if(active){[['はい','調査に協力します'],['いいえ','今回は協力しません']].forEach(([t,s])=>{const b=document.createElement('button');b.type='button';b.className='choice-btn';b.innerHTML=`<b>${t}</b><small>${s}</small>`;b.onclick=()=>handleChoice(t);grid.appendChild(b)})}
+ $('choicePanel').classList.toggle('hidden',!active);
+ $('composer').classList.toggle('hidden',active||state.flags.closed)}
+function renderEvidence(){const ev=allEvidence();const area=$('evidenceArea');const keep=new Set(attachedIds());
+ if(!ev.length){area.innerHTML='<div class="empty">添付できる調査メモはまだありません。各調査先で気になる記述を見つけたら「調査メモに保存」を押してください。</div>'}
+ else{area.innerHTML=ev.map(e=>`<label class="ev"><input type="checkbox" value="${e.id}"${keep.has(e.id)?' checked':''}><span><span class="ev-title">${e.title}</span><span class="ev-meta">${e.source}</span><span class="ev-desc">${e.description||''}</span></span></label>`).join('');
+ area.querySelectorAll('input').forEach(i=>i.onchange=updateChips)}}
+function updateChips(){const ids=attachedIds();const chips=$('attachChips');const cnt=$('attachCount');
+ chips.innerHTML=ids.map(id=>`<span class="chip">${MASTER_EVIDENCE[id]?.title||id}<button type="button" data-id="${id}">✕</button></span>`).join('');
+ chips.classList.toggle('hidden',!ids.length);
+ chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=$('evidenceArea').querySelector(`input[value="${b.dataset.id}"]`);if(i)i.checked=false;updateChips()});
+ if(ids.length){cnt.textContent=ids.length;cnt.classList.remove('hidden')}else cnt.classList.add('hidden')}
+function renderMemo(){const ev=allEvidence();const box=$('memoList');const mc=$('memoCount');
+ if(ev.length){mc.textContent=ev.length;mc.classList.remove('hidden')}else mc.classList.add('hidden');
+ if(!ev.length){box.innerHTML='<div class="empty">まだ調査メモはありません。調査先のサイトで「調査メモに保存」を押すと、ここに集まります。</div>';return}
+ const groups={};ev.forEach(e=>{const k=e.source||'その他';(groups[k]=groups[k]||[]).push(e)});
+ box.innerHTML=Object.entries(groups).map(([src,list])=>`<div class="memo-src">${src}</div>`+list.map(e=>`<div class="memo-card"><strong>${e.title}</strong><span>${e.description||''}</span></div>`).join('')).join('')}
+function renderLinks(){const links=$('links');const list=INVESTIGATION_LINKS.filter(l=>l.id!=='coocle'&&(state.unlockedLinks.includes(l.id)||getVisitedSites().includes(l.id)));
+ const panel=$('cooclePanel');if(panel)panel.classList.toggle('hidden',!(state.unlockedLinks.includes('coocle')||getVisitedSites().includes('coocle')));
+ if(!list.length){links.innerHTML='<div class="empty">検索結果を開くと、ここに通過した調査先が記録されます。</div>';return}
+ links.innerHTML=list.map(l=>`<button class="link-card" type="button" data-site="${l.id}"><strong>${l.title}</strong><span>${l.desc}</span></button>`).join('');
+ links.querySelectorAll('[data-site]').forEach(el=>el.onclick=()=>{const site=COOCLE_SITES.find(s=>s.id===el.dataset.site);if(site)openCoocleSite(site)})}
+function switchTab(name){currentTab=name;
+ document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+name));
+ document.querySelectorAll('.tabbar .tb').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+ if(name==='comm'){$('commDot').classList.add('hidden');$('messages').scrollTop=$('messages').scrollHeight}}
+function openSheet(){renderEvidence();$('attachSheet').classList.add('show');$('sheetMask').classList.remove('hidden')}
+function closeSheet(){$('attachSheet').classList.remove('show');$('sheetMask').classList.add('hidden')}
+function handleChoice(choice){if(choice==='いいえ'){state.flags.closed=true;state.objective='調査は終了しました。';showSending(()=>{addMsg('player','いいえ');mogamiReply('そうですか……。分かりました。\n無理にお願いすることではございませんので。')});return}state.flags.accepted=true;state.chapter=1;state.memory=5;state.objective='調査サイトで記録を集めて「調査メモに保存」し、添付して最上に提示してください。まずは最上の大学時代について調べましょう。';state.unlockedLinks.push('coocle');showSending(()=>{addMsg('player','はい');mogamiReply('ありがとうございます。\n\n正直なところ、私自身にも心当たりが多くありません。まずは、大学時代に集めていたオカルト関係の切り抜きを少し共有いたします。古いものですので読みにくいところもあるかと思いますが、何かの手がかりになるかもしれません。\n\n【添付資料】\n・神隠しについて\n・都市伝説まとめ\n\nそれから、最近見つけた検索サイトも共有しておきます。オカルト関係の古い情報が比較的よく出てくるようです。\nhttps://kasugaobaken-rgb.github.io/improved-waddle/\n\nなお、各サイトで気になる記述を見つけた場合は「調査メモに保存」しておいてください。保存された記録は、こちらへの質問時に添付できるようになります。\n\n記録を添付して送っていただくだけでも構いません。それを手がかりに、私の方でも思い出せることを探します。')})}
+function norm(s){return String(s||'').replace(/[\s　]/g,'').replace(/[？?]/g,'').toLowerCase()}
+function any(q,words){return words.some(w=>q.includes(w))}
+function attachedIds(){return [...document.querySelectorAll('#evidenceArea input:checked')].map(i=>i.value)}
+const GATES=[
+{flag:'daibaChecked',prereq:[],requires:[['daiba_site_found']],keywords:['大馬大学','大学','学校','母校'],
+ apply(){state.memory=Math.max(state.memory,10);addEvidence('mogami_young_photo')},
+ reply:'ああ、まだあるんですね。\n\nバブルの時期にできた私立大学でしたので、もう無くなっているものとばかり思っておりました。自分の方でも少し調べてみます。\n\n……ずいぶん綺麗になっていますね。私がいた頃とは、まるで別の学校のようです。見たところ、サークルもかなり減っているようで、私が立ち上げたオカルトサークルも今は残っていないみたいですね。\n\n当時の写真が一枚見つかりましたので、お送りします。お恥ずかしながら、若い頃の私が写っております。\n\nそれから、サイトには卒業生向けのログインも残っているようでした。学籍番号などが必要になりましたら、もう一度大学の記録を添えてお知らせください。'},
+{flag:'student',prereq:['daibaChecked'],requires:[['daiba_site_found']],keywords:['学籍番号','学生証','ログイン'],
+ apply(){state.memory=Math.max(state.memory,12);addEvidence('mogami_student_card')},
+ reply:'ああ、卒業生用のログインのようなものが残っているのですね。\n昔の番号が今でも使えるのかは分かりませんが、学生証が見つかりました。今は画像の確認が少し難しいかもしれませんので、分かる範囲だけ先にお伝えします。\n\n学籍番号は、86L-0234です。\n生年月日は、1963年06月12日です。\n\n学科や卒業年も学生証に載っているはずです。大したことは書いていないと思いますので、確認していただいて構いません。'},
+{flag:'club',prereq:[],requires:[['daiba_club_rule'],['daiba_occult_club']],keywords:['サークル','メンバー','部員','一人','1人','作れない','設立'],
+ missing:'サークルの件ですね。私の記憶では一人だったはずなのですが、そこがどうにも引っかかります。\n\n大学側の「サークルの設立条件」と、私が「オカルトサークルに在籍していた記録」。その両方を併せて見せていただけますでしょうか。記憶と記録を照らし合わせれば、何か思い出せるかもしれません。',
+ apply(){state.chapter=Math.max(state.chapter,2);state.memory=Math.max(state.memory,20);addEvidence('mogami_solo_club')},
+ reply:'……それは、おかしいですね。\n\n私の記憶では、オカルトサークルは私一人だけだったはずなのです。ですが、大学側の記録に私がオカルトサークルに在籍していたと残っているのであれば、少なくとも正式な団体として扱われていたということになります。\n\nそれに、当時もサークルを設立するには最低人数が必要だったはずです。複数人いなければ設立できないのであれば、私の記憶の方が間違っていることになります。\n\n誰かが、いたのでしょうか。\nそれも、私が思い出せない誰かが。'},
+{flag:'kamikakushiType',prereq:[],requires:[['kamikakushi_types','trace_disappear']],keywords:['神隠しの種類','種類','痕跡','記憶ごと','存在ごと'],
+ apply(){state.chapter=Math.max(state.chapter,3);state.memory=Math.max(state.memory,30)},
+ reply:'……思い出しました。\n\n神隠しにも、いくつかの型があると考えていました。人だけが消えるもの。物や痕跡まで消えるもの。そして、極端な話ですが、周囲の記憶からも消えてしまうもの。\n\nもし今回の件がその最後の型に近いのだとしたら、私は誰かを忘れているのではなく、忘れさせられているのかもしれません。'},
+{flag:'samuto',prereq:[],requires:[['samuto_forum','samuto_zori']],keywords:['サムト','婆'],
+ apply(){state.memory=Math.max(state.memory,35)},
+ reply:'サムトの婆……。聞き覚えはあります。\n\nたしか、遠野物語に出てくる話の一つだったと思います。ただ、それを最初から神隠しとして扱ってよいのかは、当時も少し迷った覚えがあります。\n\nただ、異界に入った話として考えるなら、たしかに引っかかる部分はありますね。'},
+{flag:'pear',prereq:['club','kamikakushiType'],requires:[['samuto_pear_tree']],keywords:['梨の木','なしの木','梨'],
+ prereqHint:'梨の木の前に、草履……。何か、喉の奥に引っかかるような感覚があります。ですが、まだ像を結びません。\n\n先に、私の大学時代のサークルの記録と、神隠しの型について整理できれば、思い出せる気がするのです。',
+ apply(){state.chapter=Math.max(state.chapter,4);state.memory=Math.max(state.memory,45);addEvidence('mogami_bonsai_shoes');state.objective='検索欄に 234567892112 を入力し、境界越えの儀式・異界・ツキシマ周辺の情報を調べてください。見つけた記録は保存し、最上に提示しましょう。'},
+ reply:'梨の木……。\n\n梨の木の前に、草履。そうでした。そういう話でした。\n\n少し、思い出したことがあります。大学の卒業まで、あと少しという頃です。私は深夜に、暗い物置のような部屋にいました。どうしてそこへ行ったのかは、まるで覚えておりません。\n\nただ、近くに盆栽と靴が置かれていたことだけは覚えています。梨かどうかは分かりません。けれど、あれが梨の木の盆栽だったのだとしたら、サムトの婆の話と構図が似ている気がします。\n\nそれと、検索サイトの更新方法が少し独特らしく、検索欄に「234567892112」と入れると、出てくる情報が変わるようです。'},
+{flag:'boundary',prereq:[],requires:[['ritual_document_web','ritual_pear_shoes']],keywords:['境界越え','儀式','文献'],
+ apply(){state.chapter=Math.max(state.chapter,5);state.memory=Math.max(state.memory,55)},
+ reply:'なるほど……。\n私があの倉庫で見た光景に、よく似ている気がします。\n\nあの盆栽が梨の木だったのだとしたら、私は、儀式が行われたあとの場所にいたのかもしれません。\n\n年寄りの勘違いであればよいのですが、どうにも、偶然とは思えません。'},
+{flag:'tsukishima',prereq:[],requires:[['tsukishima_rumor','tsukishima_bars','tsukishima_ikai']],keywords:['ツキシマ','月島'],
+ apply(){state.memory=Math.max(state.memory,62);addEvidence('mogami_400k')},
+ reply:'ツキシマ……。その名前は、覚えております。\n\n都内のバーに出るとか、怪しい情報を教えてくれるとか、そういう噂があった人物です。\n私は一時期、その人を探していたような気がします。ただ、実際に会った記憶はありません。\n\nそういえば、大学時代に四十万円ほどの金を稼いでいたのですが、その使い道だけが思い出せずにおりました。ただの遊びに使った金ではなかったはずです。断言はできませんが、私は何かの情報か、道具か、場所にたどり着くために、その金を用意していたのかもしれません。\n\nですが、会おうとしていた記憶だけは、ある気がするのです。'},
+{flag:'code2',prereq:['boundary','kamikakushiType','tsukishima'],requires:[],
+ apply(){state.chapter=Math.max(state.chapter,5);state.memory=Math.max(state.memory,68);state.objective='検索欄に 0389379302 を入力し、怪しい倉庫・呪物倉庫・Coocle制作者・ツキシマ周辺を調べてください。'},
+ reply:'教えていただいたことを聞いて、少し考えておりました。\n\n私は、もしかするとその境界越えの儀式を、このテープの声の方と行ったのかもしれません。そしてその方は境界を越え、私はその人に関する記憶を失ったまま、あの倉庫で気がついた。\n\nまだ断定はできません。ですが、あの怪しい倉庫について調べる必要がありそうです。\n\nまた同じように、検索欄に「0389379302」と入れてみていただけますか。どういう仕組みなのか、私にもよく分かりませんが、何か見える情報が変わるようです。'},
+{flag:'warehouse',prereq:[],requires:[['kaii_warehouse','warehouse_2f','warehouse_objects']],keywords:['呪物倉庫','怪しい倉庫','方南町'],
+ apply(){state.chapter=Math.max(state.chapter,6);state.memory=Math.max(state.memory,75);addEvidence('ritual_document_mogami');state.objective='呪物カフェ、文献画像、カセット音声の記録を集めて最上に提示してください。必要に応じて現地確認へ進んでください。'},
+ reply:'……間違いないと思います。\n私がいたのも、おそらくここです。詳細な場所は、方南町……。\n\n少し突拍子もないことを申しますが、最近、呪物カフェという場所があるのをご存じでしょうか。それも方南町にあるようなのです。\n\nそれと、箪笥の奥から、古い文献のようなものが出てきました。大学時代に集めたものなのかもしれません。滲んで読みにくいのですが、画像をお送りします。'},
+{flag:'doc',prereq:[],requires:[['ritual_document_web'],['ritual_document_mogami']],keywords:['文献','内容がわかった','穴埋め'],
+ missing:'文献の照合ですね。Webで見つかった儀式の文献と、私がお送りした文献画像。その両方を並べて見せていただけますでしょうか。',
+ apply(){state.memory=Math.max(state.memory,82)},
+ reply:'本当ですか。\nもし分かる範囲で構いませんので、教えていただけますか。\n\n必要なものは見えてきましたが、儀式の動きがまだ読めません。……いま思ったのですが、カセットテープの冒頭部分は、この文献にある儀式と似ていませんか。もう一度、音を確認していただけませんでしょうか。'},
+{flag:'cafe',prereq:['warehouse'],requires:[['cafe_joujou_2f'],['cafe_pear_bonsai']],keywords:['呪物カフェ','ジュジュ','カフェ'],
+ prereqHint:'呪物カフェ……気になる名前ですね。ですが、今の段階では、私がいた倉庫とそこが関係しているかまでは判断できません。\n\nまずは、あの怪しい倉庫についての記録や、方南町との関係が分かるものを見せていただけますでしょうか。',
+ missing:'呪物カフェの記録ですね。二階の呪物フロアの件と、梨の盆栽の件。両方の記録を揃えて見せていただけますか。',
+ apply(){state.memory=Math.max(state.memory,88)},
+ reply:'私の方でも少し調べてみました。\n\n二階、呪物、録音機材、そして梨の盆栽。ここまで重なると、偶然とは言い切れません。\n\nスタッフのショート動画はご覧になりましたか。もしあれが作り物でなければ、文献やカセットの音とかなり似ています。\n\nお手数をおかけして恐縮ですが、一度、現地を確認していただけないでしょうか。'},
+{flag:'onsite',prereq:[],requires:[['onsite_confirmation']],keywords:['現地確認','行ってきた','確認した'],
+ apply(){state.memory=Math.max(state.memory,93)},
+ reply:'ありがとうございます。\n\nでは、改めて儀式の内容と手順を教えていただけますでしょうか。\n文献、カセットの冒頭音、そして現地で確認したものを合わせれば、見えてくるはずです。'},
+{flag:'final',prereq:['onsite','doc'],requires:[['onsite_confirmation'],['cassette_ritual_sounds'],['cafe_poltergeist_video']],keywords:['最終手順','音を返す','履き物','水を撒く','鈴を鳴らす'],
+ prereqHint:'儀式の核心に近づいている気がします。ですが、まだ私の中でつながりきっておりません。\n\n先に、二つの文献の照合と、現地の確認を済ませられればと思います。',
+ missing:'儀式の手順に近づいている気がします。ですが、まだ私の中でつながりきっておりません。\n\n文献の内容、カセットの冒頭音、現地で確認したもの、その三つを揃えて照らし合わせる必要がありそうです。',
+ apply(){state.chapter=7;state.memory=100;state.objective='最上からの返信が途絶えました。しばらくすると、00:00のメールが届きます。';setTimeout(()=>addMsg('mogami','00:00\n\nこのメールが送られている頃、もしかすると私はもう消えているのかもしれません。\n\nこの度は、ご協力いただきありがとうございました。あなたが現地を確認してくださっている間に、儀式に必要なものを用意しました。\n\n私自身で、境界越えの儀式を行おうと思います。\n本当に、ありがとうございました。\n\n【添付】エンディング映像'),2500)},
+ reply:'……ありがとうございます。\n\nこれで、ようやく分かった気がします。\n私が何を忘れていたのか。あのテープの声の方が、どこへ行ってしまったのか。\n\n少し、時間をください。'}
+];
+function judgeQuestion(raw,att){const q=norm(raw);
+ if(!state.flags.accepted)return 'まずは、協力していただけるかどうかだけ、お返事をいただけますでしょうか。';
+ // 進行判定：添付された記録（証拠）を最優先で見る
+ let blocked=null,partial=null;
+ for(const g of GATES){
+  if(state.flags[g.flag])continue;
+  const reqOk=g.requires.every(gr=>gr.some(id=>att.includes(id)));
+  const preOk=g.prereq.every(f=>state.flags[f]);
+  if(reqOk&&preOk){state.flags[g.flag]=true;if(g.apply)g.apply();return g.reply}
+  if(g.requires.length){
+   if(reqOk&&!preOk&&!blocked)blocked=g;
+   if(!reqOk&&!partial&&g.requires.some(gr=>gr.some(id=>att.includes(id))))partial=g;
+  }
+ }
+ if(blocked)return blocked.prereqHint||'その記録は、確かに何かへつながっている気がします。ですが、まだ思い出す準備ができていないようです。他の件を先に整理させてください。';
+ if(partial)return partial.missing||'その記録は拝見しました。関係している気はするのですが、あと一歩、何かが足りません。関係しそうな記録を、もう少し揃えて見せていただけますでしょうか。';
+ // 進行に関わる話題なのに記録が添付されていない場合の誘導
+ if(q){
+  for(const g of GATES){
+   if(state.flags[g.flag]||!g.keywords||!g.requires.length)continue;
+   if(any(q,g.keywords)){
+    const owned=allEvidence().map(e=>e.id);
+    if(g.requires.every(gr=>gr.some(id=>owned.includes(id)))&&g.prereq.every(f=>state.flags[f]))return 'その件でしたら、関係しそうな記録をすでにお持ちのはずです。調査メモを添付して、もう一度送っていただけますでしょうか。';
+    break;
+   }
+  }
+ }
+ // ここから下は自由質問へのおまけ返答
+ if(any(q,['学籍番号','学生証']))return '学籍番号ですか。たしか、学生証はどこかに残っていたはずです。ただ、突然そう聞かれても、すぐには出てきませんね。大学の記録などを確認する必要があるのでしょうか。';
+ if(any(q,['大学','学校','母校','通って','出身校']))return '私が通っていたのは、「大馬大学」というところです。なんとも言えない学歴の私立大学でしたね。\n今も残っているかは分かりません。バブルの頃の私立大学でしたから、なくなっていてもおかしくないと思っておりました。';
+ if(any(q,['神隠し','行方不明','消える']))return '当時の私は、神隠しについて調べるのがちょっとしたブームでした。行方不明になる人の話を、UFOだの神隠しだのと結びつけて考えていたのです。大学のサークル部屋で、行方不明者の情報をホワイトボードにまとめていた覚えもあります。';
+ if(any(q,['別世界','異世界','きさらぎ']))return '別世界……神隠しの一説として、そういう考えは当時もあったと思います。最近の都市伝説ですと、きさらぎ駅などが有名ですね。';
+ if(any(q,['サークル','メンバー','部員','仲間'])){addEvidence('mogami_solo_club');return '私の記憶では、オカルトサークルは私一人だけだったはずです。……ですが、そう言い切ってしまうのも、どこか落ち着かないのです。'}
+ if(any(q,['オカルト']))return 'オカルトは好きでした。子どもの頃にUFOを見たと思っておりまして、それ以来、そういう話に惹かれるようになりました。';
+ if(any(q,['ufo','ＵＦＯ','円盤']))return '子どもの頃、町の夏祭りの帰り道でした。頭上を円盤のようなものが抜けていったのです。ものすごい風でした。他の人は気づいていない様子でしたが、私は確かに見たと思っています。';
+ if(any(q,['カセット','テープ','音声','声']))return '手紙に書いた以上のことは、あまり思い出せません。ただ、このテープの声の方が呼んでいる「キヨ」というのは、おそらく私のことだと思います。';
+ if(any(q,['キヨ','愛称','あだ名']))return 'キヨは、私の昔の愛称です。子どもの頃からそう呼ばれておりました。ですから、このテープの声の方が呼んでいるキヨは、私で間違いないと思います。';
+ if(any(q,['断捨離','終活','片付け']))return '先日、定年で退職いたしまして。独り身でもありますし、いわゆる終活のつもりで家の中を片付け始めたのです。その中で、あのカセットテープを見つけました。';
+ if(any(q,['40万','四十万','稼いだ','お金','アルバイト'])){addEvidence('mogami_400k');return '大学時代、たしかに何かのために金を稼いでいました。金額は四十万円ほどだったと思います。\nただ、その使い道だけが、どうにも思い出せないのです。遊びに使った金ではなかったはずなのですが。'}
+ if(any(q,['天狗']))return '天狗に攫われる、というのは江戸時代あたりによく語られた神隠しの型ですね。戻ってきた子どもが、見たはずのない名所の話をした、というような記録もあったはずです。';
+ if(any(q,['サムト','婆']))return 'サムトの婆……聞き覚えがあります。たしか遠野物語に出てくるお話の一つだったと思います。ただ、それを神隠しとして扱ってよいのかは、少し難しいところですね。';
+ if(any(q,['倉庫','物置']))return 'あれは……どこだったでしょうか。都内なのは間違いないと思います。人形や仮面、鎧のようなものが雑多に置かれていました。建物の二階だったことは覚えています。';
+ if(any(q,['ツキシマ','月島']))return '当時、そういう人がいるという噂はありました。都内のバーに出没して、怪しい情報を教えてくれるとか。私も探したことがあった気がしますが、会った覚えはありません。';
+ if(any(q,['ありがとう','こんにちは','こんばんは','おはよう']))return 'こちらこそ、ご協力いただきありがとうございます。私の方でも思い出せることを探してみますので、何か気になることがあればお送りください。';
+ if(att.length)return 'お送りいただいた記録は拝見しました。ですが、今の私には、まだ何と結びつくのか見えません。別の記録と合わせるか、他の調査先も見ていただけますでしょうか。';
+ return 'すみません。そのことは、今のところはっきりと思い出せません。\nもし関係しそうな記録を見つけていましたら、「調査メモに保存」して、添付して送っていただけますでしょうか。';}
+function sendQuestion(){const raw=$('question').value.trim();const att=attachedIds();if(!raw&&!att.length){toast('質問を書くか、「＋」から調査メモを添付してください');return}closeSheet();showSending(()=>{const reply=judgeQuestion(raw,att);addMsg('player',(raw||'（調査記録を提示します）')+(att.length?'\n\n【添付】'+att.map(id=>MASTER_EVIDENCE[id]?.title||id).join(' / '):''));$('question').value='';document.querySelectorAll('#evidenceArea input').forEach(i=>i.checked=false);updateChips();mogamiReply(reply)})}
+function makeSpell(){const data=btoa(unescape(encodeURIComponent(JSON.stringify(state))));$('spellOut').value=data;toast('復活の記録を発行しました')}
+function loadSpell(){try{state=JSON.parse(decodeURIComponent(escape(atob($('loadSpell').value.trim()))));startApp()}catch(e){toast('復活の記録を読み込めませんでした')}}
+function startApp(){document.getElementById('startCard').classList.add('hidden');document.getElementById('app').classList.remove('hidden');render();autosave()}
+function clearAllMogamiData(){
+  try{
+    const keys=[];
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k && (k.indexOf('mogami_arg_')===0 || k==='arg_evidence' || k==='arg_visited_sites')) keys.push(k);
+    }
+    keys.forEach(k=>localStorage.removeItem(k));
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(EVIDENCE_KEY);
+    localStorage.removeItem(VISITED_KEY);
+  }catch(e){
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(EVIDENCE_KEY);
+    localStorage.removeItem(VISITED_KEY);
+  }
+}
+function startNew(){clearAllMogamiData();state=initialState();localStorage.setItem(SAVE_KEY,JSON.stringify(state));startApp()}
+function restore(){const s=loadSave();if(s){state=s;startApp()}else{toast('前回の記録がありません')}}
+document.getElementById('continueBtn').onclick=restore;
+document.getElementById('newBtn').onclick=startNew;
+document.getElementById('showLoadBtn').onclick=()=>$('loadBox').classList.toggle('hidden');
+document.getElementById('loadBtn').onclick=loadSpell;
+document.getElementById('sendBtn').onclick=sendQuestion;
+document.getElementById('makeSpellBtn').onclick=makeSpell;
+document.getElementById('resetBtn').onclick=()=>{if(confirm('調査記録・訪問済みサイト・保存済み証拠をすべて削除して最初から始めますか？')){clearAllMogamiData();state=initialState();location.reload()}};
+document.getElementById('bgmBtn').onclick=()=>{const a=$('bgm');if(a.paused){a.play().then(()=>$('bgmBtn').classList.add('on')).catch(()=>toast('bgm.mp3を配置すると再生できます'))}else{a.pause();$('bgmBtn').classList.remove('on')}};
+document.getElementById('attachBtn').onclick=openSheet;
+document.getElementById('sheetClose').onclick=closeSheet;
+document.getElementById('sheetMask').onclick=closeSheet;
+document.getElementById('sheetDone').onclick=()=>{closeSheet();updateChips();const n=attachedIds().length;if(n)toast(n+'件の調査メモを添付しました')};
+document.querySelectorAll('.tabbar .tb').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+setupCoocle();
+boot();
+</script>
+</body>
+</html>
